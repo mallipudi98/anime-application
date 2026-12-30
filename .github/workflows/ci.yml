@@ -1,0 +1,28 @@
+name: Maven CI
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: temurin
+          cache: maven
+      - name: Test and package
+        run: mvn --batch-mode clean verify
+      - name: Upload WAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: anime-application
+          path: target/anime-application.war
+      - name: Build Docker image
+        run: docker build -t moonarc:ci .
